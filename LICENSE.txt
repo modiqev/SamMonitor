@@ -1,0 +1,31 @@
+Copyright (c) 2026 Mohamed. All rights reserved.
+
+Sam Monitor is provided as a compiled application for personal use.
+
+PERMITTED
+
+  - Installing and using the application on devices you own.
+  - Sharing a link to this repository with anyone.
+
+NOT PERMITTED
+
+  - Redistributing, republishing, mirroring or repackaging the application, in whole or in part.
+  - Uploading it to any app store, website, file host or distribution platform.
+  - Selling, renting, sublicensing or otherwise commercially exploiting it.
+  - Modifying, decompiling or reverse engineering it, except where such restriction is
+    prohibited by applicable law.
+  - Distributing a modified build under the same or a similar name, or with the same or a
+    similar icon.
+
+NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Sam Monitor is a monitoring tool, not a diagnostic instrument. Readings are only as accurate as
+the values the device reports.
+
+For permission to do anything not listed under PERMITTED, contact the author.
