@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "beta": 8,
+  "isBeta": true,
+  "publishedAt": "2026-12-19",
+  "notes": "Themes gain a light mode, seasonal decorations, one Arabic UI family for Latin and Arabic, and per-alias launcher icons.",
+  "minSupportedVersionCode": 10000,
+  "sizeBytes": 0,
+  "apkUrl": "",
+  "sha256": ""
+}

@@ -1,94 +1,78 @@
 # Sam Monitor
 
-A system monitor for Android that measures what the device actually reports, and shows it
-without decoration.
+A system monitor for one phone, made for people who want to see what the device is actually doing. Battery, storage, memory and network, live on the screen, in the notification shade and on the home screen widget.
 
-No account. No ads. No analytics. No background network activity.
-
-This repository is the distribution page for the app. It holds the releases and the update
-manifest. It does not hold the source code.
-
----
+Everything is read on the device. No account, no cloud, no analytics.
 
 ## What it does
 
-**Battery** - level, charge and discharge power in watts, temperature, voltage, health, and a
-7-day trend.
+Battery: level, health, charge cycles, first use, temperature, voltage, current and computed power, plus charge sessions and a history chart.
 
-**Storage** - the `/data` partition, per-app sizes with cache broken out, and a split across
-photos, video, audio, documents, apps and other.
+Storage: what is using the space, split by apps, photos, system and free, with a live meter.
 
-**Memory** - physical RAM used and free, ZRAM, swap, and per-app memory usage.
+Memory: total, used, cached, ZRAM and swap, memory pressure, and a per-app list of what is holding the most.
 
-**Network** - live download and upload speed, per-day history with per-app detail, and mobile
-data plan tracking with a projection to the end of the cycle.
+Network: today and this billing cycle for Wi-Fi and mobile, a per-app breakdown, and a history by day.
 
-**History** - any past day, week, month or billing cycle, with that day's totals, transport
-split, time-of-day distribution and per-app usage.
-
----
-
-## Install
-
-1. Open [Releases](../../releases) and download the latest `.apk`.
-2. Open the file. Android will ask you to allow installing from this source the first time.
-3. Install.
-
-Requires Android 7.0 (API 24) or newer.
-
-There is no Play Store listing. The APK is signed with a fixed key, so updates install over the
-existing app and keep your settings.
-
----
-
-## Permissions
-
-| Permission | Why | Required? |
-|---|---|---|
-| Usage Access | Per-app storage and network breakdown | Optional - without it those rows read Unavailable |
-| Notifications | The live monitor notification | Optional |
-| Install unknown apps | Installing an update you approved | Only for in-app updates |
-| Internet | The update check, and only when you tap it | - |
-
-The app does not request location, contacts, camera, microphone, SMS, call logs or phone state.
-
----
-
-## Privacy
-
-- No telemetry, no crash reporting, no analytics, no advertising SDK.
-- No account, no sign-in, no identifiers.
-- Every measurement stays on the device. There is no server.
-- The only request the app can make is the update check, and it sends nothing back.
-
----
-
-## Updates
-
-The app does not check for updates on its own. Open **Settings → About → Check for updates** and
-it fetches [`update.json`](update.json) from this repository.
-
-A version is two numbers: a **version** and a **beta** inside it. `1 beta 7` means version 1,
-build 7.
-
-A release is newer when its version is higher, or the version is the same and it is stable while
-yours is a beta, or both are betas of the same version and its beta is higher. So `2 beta 1` is
-newer than `1 beta 7`, and stable `2` is newer than `2 beta 10`.
-
-Two channels: **Stable** offers only finished releases, **Beta** offers everything.
-
----
+Every metric can also appear as a Live Notification, on the Now Bar, and in a home screen widget.
 
 ## Themes
 
-The app ships with fixed, hand-built themes rather than an automatic colour system. Each theme
-is a complete set of colours, and some come with their own launcher icon - Ramadan and Eid each
-have one. Both are chosen inside the app: **Settings → Appearance → Theme** and
-**Settings → Appearance → App Icon**.
+Graphite and Dusk come in light and dark, and follow the phone when you choose System.
 
----
+Ramadan and New Year are dark only, because they carry their own decorations: gold stars and a crescent for Ramadan, snow and fireworks for New Year.
 
-## License
+Charging, power save and critical states keep the same colours in every theme, so a warning always looks like a warning.
 
-All rights reserved. The application is provided for personal use. Redistribution, republishing
-or repackaging is not permitted. See [LICENSE](LICENSE).
+## Languages
+
+English and Arabic, complete in both directions. The interface mirrors for Arabic, numbers follow your choice of digits, and one typeface covers both scripts.
+
+## Install
+
+Download the latest APK from the Releases page and open it. Android 7.0 or newer.
+
+The app is a beta. Releases are published on the Beta channel; a Stable channel exists in Settings but nothing has been published to it yet.
+
+Shizuku is optional. Without it the app still reads everything Android exposes publicly; with it, the memory readings go deeper.
+
+## Updates
+
+The app checks this file for a new build:
+
+https://raw.githubusercontent.com/modiqev/SamMonitor/main/update.json
+
+Settings, then Check for updates. The check is manual by design: nothing polls in the background and nothing is downloaded without you tapping it.
+
+To publish a build:
+
+1. Build the APK and name it sam-monitor-v1.0-beta.N-VERSIONCODE.apk
+2. Create a release tagged v1.0-beta.N and attach the APK
+3. Put the release URL in apkUrl and the file's SHA-256 in sha256 inside update.json
+4. Bump version and beta in the same commit
+
+The version code is version * 10000 + beta, so 1.0 beta 8 is 10008. The app refuses to install a download whose checksum does not match the manifest.
+
+## Build it yourself
+
+Open the project in Android Studio and sync Gradle, or from the project root:
+
+./gradlew :app:assembleDebug
+
+Debug builds sign with the bundled debug keystore. Release builds read KEYSTORE_PATH, STORE_PASSWORD and KEY_PASSWORD from the environment.
+
+No API keys, no cloud accounts and no external services are required to build or run it.
+
+## What it is built on
+
+Jetpack Compose for the interface, Phosphor for the icons, Haze for the glass behind the navigation bar, Shizuku for the deeper readings, Kotlin Coroutines for the sampling, AndroidX for the plumbing, Vico for the charts, Kamel for app icons, Timber for logs, and LeakCanary in debug builds only.
+
+Each of these is open source work given away for free. The About screen in the app lists them with their authors and licences.
+
+## Privacy
+
+The app talks to the network twice: to fetch update.json when you ask it to check for updates, and to fetch this README when you open it in the app. Nothing else leaves the phone. There are no accounts, no identifiers and no telemetry.
+
+## Licence
+
+See the LICENSE file in this repository.
