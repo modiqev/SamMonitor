@@ -1,78 +1,117 @@
 # Sam Monitor
 
-A system monitor for one phone, made for people who want to see what the device is actually doing. Battery, storage, memory and network, live on the screen, in the notification shade and on the home screen widget.
+An offline Android telemetry app built with Kotlin and Jetpack Compose. It reads battery, storage, memory and network from the device itself, shows them on one screen and in home-screen widgets, and never sends anything anywhere: no accounts, no analytics, no network calls except the update check you ask for.
 
-Everything is read on the device. No account, no cloud, no analytics.
+Package: `com.sammonitor.app` · Current version: `0.5.0-beta.12` (`versionCode` 10012, labelled "V 0.5 (Beta)")
 
 ## What it does
 
-Battery: level, health, charge cycles, first use, temperature, voltage, current and computed power, plus charge sessions and a history chart.
+**Battery** — percentage, charging state, voltage, temperature, wattage and current, with the power direction written in words. Wattage can be estimated from voltage × current or read as measured. A weak cable no longer blanks the reading. History chart, power comparison over a session, and an alert when the battery drops below a level you set.
 
-Storage: what is using the space, split by apps, photos, system and free, with a live meter.
+**Memory** — used and free RAM with the percentage Android itself counts, memory pressure in words, a per-app list sorted by what is using the most, and a session history chart. Optional Shizuku access adds deeper per-app detail and shows a clear state when it is not connected.
 
-Memory: total, used, cached, ZRAM and swap, memory pressure, and a per-app list of what is holding the most.
+**Storage** — total, used and free from the device, then per-app code, data and cache, a ranked list of the biggest apps, and a split into apps, images, video, audio and documents. The Usage Access screen says what the permission enables and what it never does. One tap opens that app's storage settings in Android.
 
-Network: today and this billing cycle for Wi-Fi and mobile, a per-app breakdown, and a history by day.
+**Network** — today's mobile and Wi-Fi usage counted from local midnight rather than from when the app started, a monthly plan with your cycle start day, a warning threshold, history by day/week/month, per-app usage, a live rate in the notification, and an alert when the plan is nearly used up.
 
-Every metric can also appear as a Live Notification, on the Now Bar, and in a home screen widget.
+**Home and widgets** — one status strip and four summary rows on the home screen, seven pinnable widgets (battery, waveform, storage, apps, files, memory, network), and Android 17 cards for battery, storage, memory and network. Every widget opens its screen when tapped.
 
-## Themes
+## Settings
 
-Graphite and Dusk come in light and dark, and follow the phone when you choose System.
+The settings screen is one page with three cards and 20 rows:
 
-Ramadan and New Year are dark only, because they carry their own decorations: gold stars and a crescent for Ramadan, snow and fireworks for New Year.
+| Card | Rows |
+| --- | --- |
+| Look | Mode · Theme · App icon · Overlay transparency · Language · Digits · Percentage |
+| Monitoring | Battery · Battery source · Memory · RAM interval · Storage · Network · Notifications |
+| App | Widgets · Version/Build/Channel · Update status · What's new · About & credits · Diagnostic logs |
 
-Charging, power save and critical states keep the same colours in every theme, so a warning always looks like a warning.
+Every choice opens a bottom sheet rather than a row of buttons. Storage units are fixed to decimal, so there is no row for them.
 
-## Languages
+## Performance
 
-English and Arabic, complete in both directions. The interface mirrors for Arabic, numbers follow your choice of digits, and one typeface covers both scripts.
+The app is event-driven. Battery updates arrive as system broadcasts; memory, storage and network read on their own intervals and only while something is actually watching, so a closed app does not pulse in the background. Widgets read the last published snapshot instead of starting the app. The New Year snow is drawn as one moving image rather than 88 sprites per frame.
 
-## Install
+A frame timer records p50, p95 and the count of frames over 16 ms and 33 ms, and writes a summary to the diagnostic log every 30 seconds. Use it to compare before and after rather than judging by eye.
 
-Download the latest APK from the Releases page and open it. Android 7.0 or newer.
+## Themes and language
 
-The app is a beta. Releases are published on the Beta channel; a Stable channel exists in Settings but nothing has been published to it yet.
-
-Shizuku is optional. Without it the app still reads everything Android exposes publicly; with it, the memory readings go deeper.
+Four themes — Graphite, Dusk, Ramadan and New Year — each with a light and a dark side, seasonal snow on the New Year theme, One UI style glass on the panels and navigation bar, and a launcher icon that follows the theme. Arabic and English, following the phone or fixed by you, with Western or Arabic-Indic digits everywhere including widgets and notifications.
 
 ## Updates
 
-The app checks this file for a new build:
+Two channels, both read from a JSON manifest in this repository:
 
-https://raw.githubusercontent.com/modiqev/SamMonitor/main/update.json
+- `beta.json` — the beta channel.
+- `stable.json` — the stable channel. Empty until something is published there.
 
-Settings, then Check for updates. The check is manual by design: nothing polls in the background and nothing is downloaded without you tapping it.
+Each manifest has this shape:
 
-To publish a build:
+```json
+{
+  "channel": "beta",
+  "version": "0.5.0-beta.12",
+  "publishedAt": "2026-12-25",
+  "notes": "…",
+  "apkUrl": "https://…/SamMonitor-0.5.0-beta.12.apk",
+  "sha256": "64 hex characters",
+  "sizeBytes": 0,
+  "minimumSupported": ""
+}
+```
 
-1. Build the APK and name it sam-monitor-v1.0-beta.N-VERSIONCODE.apk
-2. Create a release tagged v1.0-beta.N and attach the APK
-3. Put the release URL in apkUrl and the file's SHA-256 in sha256 inside update.json
-4. Bump version and beta in the same commit
+How the app reads it:
 
-The version code is version * 10000 + beta, so 1.0 beta 8 is 10008. The app refuses to install a download whose checksum does not match the manifest.
+- An **empty `version`** means nothing is published on that channel. The app says so and offers nothing. That is why `stable.json` ships empty.
+- An **empty `apkUrl`** means the version is advertised but the APK is not uploaded yet. The app also treats that as "not published", so a manifest can be committed before the build exists.
+- `sha256` must be the full 64 characters. The downloaded file is checked against it before anything is installed.
+- `sizeBytes` is used to check free space before downloading.
+- `minimumSupported` is an optional version floor.
 
-## Build it yourself
+To update: open Settings → App → Update status, check, download, install. Android will ask you to allow installing from this app the first time.
 
-Open the project in Android Studio and sync Gradle, or from the project root:
+## Install
 
+Debug builds sign with `debug.keystore` (`debugConfig`). Release builds need `KEYSTORE_PATH` (or `my-upload-key.jks`), `STORE_PASSWORD` and `KEY_PASSWORD` in the environment. Build in Android Studio by opening the project and syncing Gradle, or run:
+
+```
 ./gradlew :app:assembleDebug
+```
 
-Debug builds sign with the bundled debug keystore. Release builds read KEYSTORE_PATH, STORE_PASSWORD and KEY_PASSWORD from the environment.
+No API keys, cloud accounts or external secrets are required. All sensor, storage and Shizuku memory checks run locally on-device.
 
-No API keys, no cloud accounts and no external services are required to build or run it.
+## Known issues
 
-## What it is built on
+Carried here so this file and the release notes cannot disagree.
 
-Jetpack Compose for the interface, Phosphor for the icons, Haze for the glass behind the navigation bar, Shizuku for the deeper readings, Kotlin Coroutines for the sampling, AndroidX for the plumbing, Vico for the charts, Kamel for app icons, Timber for logs, and LeakCanary in debug builds only.
-
-Each of these is open source work given away for free. The About screen in the app lists them with their authors and licences.
-
-## Privacy
-
-The app talks to the network twice: to fetch update.json when you ask it to check for updates, and to fetch this README when you open it in the app. Nothing else leaves the phone. There are no accounts, no identifiers and no telemetry.
+- Frame p95 is still above 33 ms on a mid-range device under a heavy wallpaper. Open; targeted for a coming update.
+- The first per-app storage scan after a cold start is slow. Improved, still being measured.
+- Two recovery passes could run on a single launch (`app_launch` and `BOOT_COMPLETED`). Fixed, under test.
+- The navigation bar showed through behind bottom sheets. Fixed, under test.
+- A long subtitle was truncated on the Overlay transparency row. Fixed, under test.
+- Bottom sheet rows were taller than they needed to be. Fixed, under test.
+- Card surfaces were hard to see against bright wallpapers. Fixed, under test.
+- The settings screen was too long to scroll comfortably. Restructured, under test.
+- The diagnostic report did not say which component produced a line, or which operation was running when a frame stuttered. Fixed, under test.
 
 ## Licence
 
-See the LICENSE file in this repository.
+See `LICENSE`. Personal use on your own devices; no redistribution, no stores, no modification, no reverse engineering. Provided with no warranty. Sam Monitor is a monitoring tool, not a diagnostic instrument.
+
+## Credits
+
+Built with:
+
+- Haze 2.2.0 — Chris Banes — Apache-2.0 — github.com/chrisbanes/haze
+- Phosphor Icons — MIT — github.com/phosphor-icons/core
+- Shizuku 13.1.5 — Rikka — Apache-2.0 — github.com/RikkaApps/Shizuku
+- Jetpack Compose 2024.09.00, AndroidX Core, Activity, Lifecycle, Navigation, DataStore — Google — Apache-2.0 — github.com/androidx/androidx
+- Kotlin 2.4.21, kotlinx.coroutines 1.10.2 — JetBrains — Apache-2.0 — github.com/JetBrains/kotlin
+- Robolectric 4.16.1 — MIT, JUnit 4.13.2 — EPL-1.0 (tests)
+
+Typefaces:
+
+- IBM Plex Sans Arabic — IBM — SIL OFL 1.1
+- JetBrains Mono — JetBrains — SIL OFL 1.1
+- Space Grotesk — Florian Karsten — SIL OFL 1.1
+- Plus Jakarta Sans — Tokotype — SIL OFL 1.1
